@@ -1,0 +1,14 @@
+name: Keep Sites Alive
+on:
+  schedule:
+    - cron: '*/60 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping FashionRecommender App
+        run: curl -L https://fashionadvisor.streamlit.app > /dev/null
+      - name: Ping License Plate Recognizer App
+        run: curl -L https://nepal-embossed-license-plate-recognition.streamlit.app/ > /dev/null

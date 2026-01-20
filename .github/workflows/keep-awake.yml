@@ -1,14 +1,50 @@
-name: Keep Sites Alive
+name: Keep Streamlit Alive (Browser)
+
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/30 * * * *' # every 30 min
   workflow_dispatch:
 
 jobs:
-  ping:
+  keep-alive:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Ping FashionRecommender App
-        run: curl -L https://fashionadvisor.streamlit.app > /dev/null
-      - name: Ping License Plate Recognizer App
-        run: curl -L https://nepal-embossed-license-plate-recognition.streamlit.app/ > /dev/null
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      - name: Install Playwright and browsers
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps
+
+      - name: Visit FashionAdvisor app
+        run: |
+          node -e "
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage();
+            await page.goto('https://fashionadvisor.streamlit.app', { waitUntil: 'networkidle' });
+            console.log('Visited FashionAdvisor');
+            await browser.close();
+          })();
+          "
+
+      - name: Visit License Plate app
+        run: |
+          node -e "
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage();
+            await page.goto('https://nepal-embossed-license-plate-recognition.streamlit.app/', { waitUntil: 'networkidle' });
+            console.log('Visited License Plate');
+            await browser.close();
+          })();
+          "
